@@ -18,14 +18,26 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(title="DDAS API", version="1.0.0", lifespan=lifespan)
-app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origin_list,
-                   allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.cors_origin_list,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
 app.include_router(router)
 
 
 @app.get("/healthz", tags=["operational"])
 async def healthz() -> dict[str, str]:
     return {"status": "ok"}
+
+
+@app.get("/api/test", tags=["operational"])
+async def test() -> dict[str, str]:
+    return {"message": "Backend connected successfully"}
 
 
 @app.websocket("/api/v1/ws/alerts")
